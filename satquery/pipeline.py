@@ -48,6 +48,7 @@ def run_query(
     tile_size: int = 512,
     benchmark_path: bool = False,
     requested_params: Optional[dict[str, Any]] = None,
+    explanation_method: Optional[str] = None,
     use_cache: bool = True,
     run_id: Optional[str] = None,
 ) -> TraceRecord:
@@ -150,9 +151,11 @@ def run_query(
             ))
         trace.tiles = [t.describe() for t in tiles]
 
+    trace.evidence_tiles = tiles
     plan = controller.plan(query, tiles, trace,
                            requested_params=requested_params,
-                           pair_check=pair_check)
+                           pair_check=pair_check,
+                           explanation_method=explanation_method)
 
     if plan.gate.action in ("reject", "abstain"):
         from .contracts import Answer

@@ -612,20 +612,29 @@ class VQAHead(SpecialistBase):
         # "any " and would otherwise fall into the presence branch
         if slots.count_query and target:
             mask = _classify(tile).get(target)
-            if mask is not None:
-                from scipy.ndimage import label as ndlabel
-                _, n = ndlabel(mask.astype(np.uint8))
-                text = (f"Approximately {n} distinct "
-                        f"{target.replace('_', ' ')} region(s) detected "
-                        f"covering {stats.get(target, {}).get('pct', 0):.1f}% "
-                        "of the tile.")
-                conf = 0.68
-                return self._result(text, conf, {"count": n, "class": target},
-                                    output_kind="number")
+            if mask is None:
+                return TaskResult(
+                    text=(f"The available bands cannot count "
+                          f"{target.replace('_', ' ')} regions in this tile."),
+                    confidence=0.0, abstained=True, output_kind="number",
+                    model_id=self.model_id, model_version=self.model_version,
+                    weights_hash=self.weights_hash,
+                    raw={"target": target,
+                         "reason": "required spectral bands unavailable"})
+            from scipy.ndimage import label as ndlabel
+            _, n = ndlabel(mask.astype(np.uint8))
+            text = (f"Approximately {n} distinct "
+                    f"{target.replace('_', ' ')} region(s) detected "
+                    f"covering {stats.get(target, {}).get('pct', 0):.1f}% "
+                    "of the tile.")
+            conf = 0.68
+            return self._result(text, conf, {"count": n, "class": target},
+                                output_kind="number")
 
         # -- presence question -------------------------------------------
         is_presence = any(kw in q for kw in
                           ("is there", "are there", "any ", "present",
+                           "check if", "checking if",
                            "can you see", "does this", "do you see"))
         if is_presence and target:
             # Three opinions meet in one place: the measured spectral
@@ -710,17 +719,34 @@ class VQAHead(SpecialistBase):
         # -- area question -----------------------------------------------
         is_area = any(kw in q for kw in ("how much", "what area", "what fraction",
                                           "percentage", "share", "proportion"))
-        if is_area and target and target in stats:
-            pct = stats[target]["pct"]
-            gsd = tile.gsd
-            ha = stats[target]["area_px"] * (gsd ** 2) / 10_000.0
-            text = (f"{target.replace('_', ' ').title()} covers {pct:.1f}% of "
-                    f"the tile, approximately {ha:.0f} ha at {gsd:.1f} m GSD.")
-            conf = 0.82
-            return self._result(text, conf,
-                                {"pct": pct, "area_ha": round(ha, 1),
-                                 "gsd_m": round(gsd, 2)},
-                                output_kind="number")
+        if is_area and target:
+            if target in stats:
+                pct = stats[target]["pct"]
+                gsd = tile.gsd
+                ha = stats[target]["area_px"] * (gsd ** 2) / 10_000.0
+                text = (f"{target.replace('_', ' ').title()} covers {pct:.1f}% of "
+                        f"the tile, approximately {ha:.0f} ha at {gsd:.1f} m GSD.")
+                conf = 0.82
+                return self._result(text, conf,
+                                    {"pct": pct, "area_ha": round(ha, 1),
+                                     "gsd_m": round(gsd, 2)},
+                                    output_kind="number")
+            if target not in _classify(tile):
+                return TaskResult(
+                    text=(f"The available bands cannot measure "
+                          f"{target.replace('_', ' ')} area in this tile."),
+                    confidence=0.0, abstained=True, output_kind="number",
+                    model_id=self.model_id, model_version=self.model_version,
+                    weights_hash=self.weights_hash,
+                    raw={"target": target,
+                         "reason": "required spectral bands unavailable"})
+            return self._result(
+                f"Less than 0.2% {target.replace('_', ' ')} detected in this "
+                "tile (0.0% above threshold).",
+                0.72,
+                {"pct": 0.0, "area_ha": 0.0,
+                 "gsd_m": round(tile.gsd, 2), "target": target},
+                output_kind="number")
 
         # -- open question -- learned land-cover first, measurement second -
         neural_lulc = _neural_lulc(tile)
@@ -905,9 +931,28 @@ class GroundHead(SpecialistBase):
         neural = _neural_presence(tile, target)
         masks = _classify(tile)
         mask = masks.get(target)
-        mask_sum = int(mask.sum()) if mask is not None else 0
+        if mask is None:
+            note = ""
+            if neural is not None:
+                note = (f" Note: the learned classifier expects it "
+                        f"(p={neural['prob']:.2f}); required spectral bands "
+                        "to localise it are absent."
+                        if neural["present"]
+                        else f" The learned land-cover classifier also reports "
+                             f"it absent (p={neural['prob']:.2f}).")
+            return TaskResult(
+                text=(f"The available bands cannot localise "
+                      f"'{target.replace('_', ' ')}' in this tile (required "
+                      "spectral bands are unavailable)." + note),
+                confidence=0.0, abstained=True, output_kind="box",
+                model_id=self.model_id, model_version=self.model_version,
+                weights_hash=self.weights_hash,
+                raw={"target": target, "mask_sum": 0,
+                     "reason": "required spectral bands unavailable",
+                     "neural": neural})
 
-        if mask is None or mask_sum < min_area:
+        mask_sum = int(mask.sum())
+        if mask_sum < min_area:
             note = ""
             if neural is not None:
                 note = (f" The learned land-cover classifier agrees "
@@ -1087,7 +1132,7 @@ class ChangeHead(SpecialistBase):
                 "verdict": verdict,
             }
 
-        changed_pct = float(100.0 * (ch_map > 0).sum() / max(t1.shape[0] * t1.shape[1], 1))
+        changed_pct = float(100.0 * (ch_map > 0).sum() / max(int(common_valid.sum()), 1))
         gsd = t1.gsd
         changed_ha = float((ch_map > 0).sum() * gsd ** 2 / 10_000.0)
 

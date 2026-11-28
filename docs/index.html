@@ -316,7 +316,7 @@ table.dt tr:last-child td{border-bottom:none}
 .impact li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--primary)}
 
 /* ---------- ask ai ---------- */
-#chat{display:flex;flex-direction:column;gap:10px;min-height:120px}
+#chat{display:flex;flex-direction:column;gap:10px;min-height:0;max-height:35dvh;overflow-y:auto;margin-top:12px;overscroll-behavior:contain}
 .msg{padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.55;max-width:100%}
 .msg.user{background:hsl(211 58% 30% / .4);align-self:flex-end;border:1px solid hsl(211 58% 30% / .5)}
 .msg.assistant{background:hsl(222 18% 16% / .6);border:1px solid hsl(218 20% 22% / .8)}
@@ -327,7 +327,7 @@ table.dt tr:last-child td{border-bottom:none}
 .step.done{border-color:hsl(174 58% 48% / .5);color:hsl(174 60% 62%)}
 .step.on{background:hsl(174 58% 48%);color:var(--primary-foreground);border-color:transparent}
 #aiForm{display:flex;gap:8px;margin-top:10px}
-#qinput{flex:1;background:hsl(222 18% 16%);border:1px solid hsl(218 20% 26%);border-radius:8px;padding:9px 12px;font-size:12.5px;outline:none}
+#qinput{flex:1;min-width:0;background:hsl(222 18% 16%);border:1px solid hsl(218 20% 26%);border-radius:8px;padding:9px 12px;font-size:12.5px;outline:none}
 #qinput:focus{border-color:hsl(174 58% 48% / .6)}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .presets button{font-size:10.5px;padding:4px 10px;border-radius:14px;border:1px dashed hsl(218 20% 30%);color:var(--muted-foreground);font-family:var(--mono)}
@@ -339,6 +339,19 @@ table.dt tr:last-child td{border-bottom:none}
 .evidence{margin-top:10px;border:1px solid hsl(218 20% 24% / .8);border-radius:9px;background:hsl(224 28% 6% / .55);overflow:hidden}
 .evidence-head{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;font:300 10px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:hsl(174 60% 62%);border-bottom:1px solid hsl(218 20% 24% / .7)}
 .evidence img{display:block;width:100%;height:auto}
+.msg,.ai-status,#uploadStatus{overflow-wrap:anywhere}
+.ai-status{font-size:12px;line-height:1.6;margin:8px 0;color:var(--muted-foreground)}
+.ai-status strong{color:var(--foreground)}
+.ai-upload{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ai-upload label{cursor:pointer}
+.ai-upload input{max-width:100%;font-size:12px}
+#uploadStatus{font-size:12px;line-height:1.5;color:var(--muted-foreground)}
+button:disabled,input:disabled{cursor:wait;opacity:.6}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.ai-trace{margin-top:8px;padding:10px;overflow:auto;max-height:300px;border:1px solid var(--border);border-radius:8px;font:11px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#wtab-ai .step,#wtab-ai .presets button,#wtab-ai .explain-toggle button,#wtab-ai .pill{font-size:11px}
+#wtab-ai .msg{font-size:13px}
+table.dt,.kpi b,.stat b,#statusBar{font-variant-numeric:tabular-nums}
 .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:hsl(218 20% 24%)}
 .compare-grid figcaption{grid-column:1/-1;padding:6px 9px;font-size:10.5px;color:var(--muted-foreground);background:hsl(224 28% 6% / .8)}
 .donut-wrap{display:flex;align-items:center;gap:14px;margin-top:12px;padding:11px;border:1px solid hsl(218 20% 22% / .7);border-radius:8px;background:hsl(222 22% 12% / .4)}
@@ -430,7 +443,8 @@ table.dt tr:last-child td{border-bottom:none}
   #misPanel{top:auto;bottom:56px;transform:none;max-height:38vh}
   #searchWrap{display:none}
   .ws{grid-template-columns:minmax(0,1fr)}
-  .ws-side{border-left:none;border-top:1px solid hsl(218 20% 22% / .8);max-height:44%}
+  .ws{grid-template-rows:minmax(160px,42%) minmax(0,1fr)}
+  .ws-side{border-left:none;border-top:1px solid hsl(218 20% 22% / .8);max-height:none;min-width:0}
   #tlBody{grid-template-columns:minmax(0,1fr)}
   #tlSide{border-left:none;border-top:1px solid hsl(218 20% 22% / .8)}
 }
@@ -445,6 +459,15 @@ table.dt tr:last-child td{border-bottom:none}
   #passInfo{max-width:calc(100vw - 60px);font-size:11px;flex-wrap:wrap;overflow:visible}
   #passInfo #passSrc{overflow:visible;text-overflow:clip}
   #passBanner{top:64px;font-size:11px}
+  #qinput,.ws-vbar input,.ws-vbar select{font-size:16px}
+  #wsModal .mcard{height:calc(100dvh - 20px);width:calc(100vw - 20px)}
+  #wsModal{padding:10px}
+  #wsGmaps{display:none}
+  #wsHint{display:none}
+  .ws-vbar{gap:6px;padding:8px}
+  .ws-vbar select{max-width:145px}
+  .ws-tab-body{padding:12px}
+  #aiForm .btn,.ws-tabs button,.ai-upload .btn{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -475,7 +498,7 @@ table.dt tr:last-child td{border-bottom:none}
     <h1>SatQuery AI</h1>
     <div class="sub" id="hdrSub">VIIRS SNPP · connecting…</div>
   </div>
-  <span id="hdrLive"><span class="dot" style="animation:pulse 2.4s infinite;width:5px;height:5px"></span><span id="hdrLiveTxt">GIBS LIVE</span></span>
+  <span id="hdrLive" role="status"><span class="dot" style="width:5px;height:5px"></span><span id="hdrLiveTxt">DEMO</span></span>
   <div class="hbtns">
     <button class="icon-btn" id="hbIns" title="Insights — session stats (I)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
@@ -493,7 +516,7 @@ table.dt tr:last-child td{border-bottom:none}
 <div id="searchWrap" class="glass">
   <div class="sin">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--muted-foreground);flex:none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="gsearch" placeholder="Search places · sites · 26.14, 91.73" autocomplete="off">
+    <input id="gsearch" aria-label="Search places, mission sites, or coordinates" placeholder="Search places · sites · 26.14, 91.73" autocomplete="off">
     <kbd style="color:var(--muted-foreground);border:1px solid hsl(218 20% 26%);border-radius:4px;padding:1px 6px;font-size:10px">↵</kbd>
   </div>
   <div id="gdrop" class="glass"></div>
@@ -503,7 +526,7 @@ table.dt tr:last-child td{border-bottom:none}
 <aside id="misPanel" class="glass">
   <button class="pcollap" onclick="togglePanel('misPanel')"><span>Missions</span><span class="arrow">▾</span></button>
   <div class="pbody">
-    <div class="phead"><h2>Mission sites</h2><span class="kk" id="misCount">9</span></div>
+    <div class="phead"><h2>Mission sites</h2><span class="kk" id="misCount">10</span></div>
     <div id="misChips"></div>
     <div id="misList"></div>
     <div id="misHint"><kbd>Shift</kbd>+click any point on Earth to open the analysis workspace. Site markers are clickable for dossiers.</div>
@@ -559,7 +582,7 @@ table.dt tr:last-child td{border-bottom:none}
 </div>
 
 <!-- ===== workspace modal ===== -->
-<div class="modal" id="wsModal">
+<div class="modal" id="wsModal" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
   <div class="mcard">
     <div class="mhead">
       <span class="dot"></span>
@@ -823,7 +846,7 @@ const CATS={
 };
 
 /* ---------- models / presets / session ---------- */
-const MODEL={describe:"LLaVA-RS + RemoteCLIP-QLoRA",ground:"GroundingDINO-RS",change:"ChangeFormer + CDVQA","change-qa":"CDVQA (Yuan 2022)",fuse:"S1+S2 Fusion-UNet",vqa:"RemoteCLIP-QLoRA"};
+const MODEL={describe:"Land-cover caption",ground:"Spectral grounding",change:"Change-vector analysis","change-qa":"Mask-derived change QA",fuse:"Optical + SAR late fusion",vqa:"Visual question answering"};
 const QP={1:"Describe the land-cover and major objects visible in this image.",2:"Highlight the water body referred to in the query.",3:"What changed between these two dates, and where did the change occur?",4:"Use the optical and SAR images together to identify built-up and water-covered regions.",5:"Has the built-up area increased, decreased, or remained unchanged?"};
 const HISTORY=[],COVERED=new Set();
 </script>
@@ -847,7 +870,7 @@ const SITES=[
      ["SAR carried the event","5 of 7 optical passes were unusable at 62% cloud; the water mask came from S1 VV darkness, with S2 confirming on the 2 clear passes.",.84],
      ["Cropland hit hardest","Crop share fell 52% → 43%; recovery is unlikely before the next kharif without drainage works.",.71]],
    impact:["2,180 ha cropland lost — priority list for crop-insurance triage","8 villages within 1 km of the new channel — evacuation-route review","Silt plume at the confluence — fisheries and water-intake follow-up"],
-   models:[["Fusion · S1+S2 UNet","water mask through cloud"],["Change · ChangeFormer","bi-temporal extent"],["VQA · RemoteCLIP-QLoRA","grounded Q&A"]],
+   models:[["Fusion · Optical + SAR","water mask through cloud"],["Change · Change-vector analysis","bi-temporal extent"],["VQA · Spectral + joint v2 scorer","grounded Q&A"]],
    actions:[3,1,4]}},
  {id:"delhi",n:"Delhi Urban Sprawl",cat:"urban",lat:28.61,lon:77.20,icon:"🏙️",mode:"change",region:"India · NCR periphery",
   story:"NE periphery expansion 2024→25",
@@ -867,7 +890,7 @@ const SITES=[
      ["Cropland −9 points","Parcel edges absorbed into construction compounds; two irrigation tanks infilled.",.77],
      ["Green cover holds at 22%","Ridge-park boundary respected — only 0.4% encroachment detected along the south edge.",.83]],
    impact:["Ribbon development flagged two seasons before the master-plan revision","Two infilled water tanks → monsoon drainage flood-risk hotspots","Ridge-park encroachment: three enforcement-ready boxes attached to the report"],
-   models:[["Change · ChangeFormer","built-up delta"],["CDVQA","increase / decrease answer"],["Grounding · DINO-RS","new-block boxes"]],
+   models:[["Change · Change-vector analysis","built-up delta"],["Change-QA · Mask-derived delta","increase / decrease answer"],["Grounding · Spectral masks","built-up boxes"]],
    actions:[3,5,1]}},
  {id:"sundarbans",n:"Sundarbans Delta",cat:"coastal",lat:21.94,lon:88.90,icon:"🏝️",mode:"fuse",region:"India · Bay of Bengal coast",
   story:"Mangrove vs water via SAR night pass",
@@ -887,7 +910,7 @@ const SITES=[
      ["Mudflat +18% on northern isles","Erosion signal inside the change zone; accretion balances it on the seaward edge.",.74],
      ["Fusion catches what optical missed","41% of the monitored window was cloud-covered or night-only — the SAR layer kept the series continuous.",.83]],
    impact:["Replanting redirected to the three northern isles losing canopy","Erosion-band boxes attached to the state forest department GIS","Series-continuity proof for the 12-day cadence commitment"],
-   models:[["Fusion · S1+S2 UNet","night mangrove/water split"],["Caption · LLaVA-RS","sector summaries"],["Change · ChangeFormer","erosion vs accretion"]],
+   models:[["Fusion · Optical + SAR","night mangrove/water split"],["Caption · Land-cover classifier","sector summaries"],["Change · Change-vector analysis","erosion vs accretion"]],
    actions:[4,2,3]}},
  {id:"punjab",n:"Punjab Agri Belt",cat:"agri",lat:31.10,lon:75.34,icon:"🌾",mode:"single",region:"India · Indo-Gangetic plain",
   story:"Rabi parcels + irrigation tanks",
@@ -907,7 +930,7 @@ const SITES=[
      ["6% water — three tanks below 40%","Irrigation-tank outlines shrink on both passes; two are at risk before grain-fill.",.80],
      ["Built-up 12%, road-linked","New grain-market sheds along the highway — procurement capacity up this season.",.72]],
    impact:["Canal-release schedule tied to the three low tanks","Late-burn watchlist for the SE sector","Parcel boxes exported for mandi planning"],
-   models:[["Caption · LLaVA-RS","parcel descriptions"],["VQA · RemoteCLIP-QLoRA","parcel Q&A"],["Grounding · DINO-RS","tank outlines"]],
+   models:[["Caption · Land-cover classifier","parcel descriptions"],["VQA · Spectral + joint v2 scorer","parcel Q&A"],["Grounding · Spectral masks","water outlines"]],
    actions:[1,2,5]}},
  {id:"gangotri",n:"Gangotri Glacier",cat:"glacier",lat:30.93,lon:79.08,icon:"🧊",mode:"change",region:"India · Garhwal Himalaya",
   story:"Snout retreat + supraglacial lakes",
@@ -927,7 +950,7 @@ const SITES=[
      ["Supraglacial lakes +2","Lake 3 expanded 2.4× since 2021 — GLOF watch candidate above the 5,400 m band.",.74],
      ["Texture routing beat colour","Change confidence held 0.78 where a colour-only baseline dropped to 0.52 on debris-covered ice.",.81]],
    impact:["Lake 3 added to the GLOF watch list for NDMA","Retreat-rate series extended six years without a field campaign","Method note: texture-based routing for debris-covered ice"],
-   models:[["Change · ChangeFormer","terminus tracking"],["Fusion · S1+S2 UNet","lake/ice confirmation"],["CDVQA","rate questions"]],
+   models:[["Change · Change-vector analysis","terminus tracking"],["Fusion · Optical + SAR","lake/ice confirmation"],["Change-QA · Mask-derived delta","extent questions"]],
    actions:[3,1,5]}},
  {id:"rondonia",n:"Rondônia Deforestation",cat:"forest",lat:-10.24,lon:-63.16,icon:"🌳",mode:"change",region:"Brazil · Amazon",
   story:"Fishbone clearing pattern 2023→25",
@@ -947,7 +970,7 @@ const SITES=[
      ["SAR closed five cloud-blind weeks","VH dropped 4 dB on fresh pasture; kept the series continuous through the wet season.",.80],
      ["Edge-degradation band ≈7%","Chlorosis ring along cut blocks is under-counted by area-only alerts.",.69]],
    impact:["Boxes handed to state enforcement with road-km evidence attached","Wet-season continuity proof for the alert pipeline","Degradation-band note for carbon-uncertainty modelling"],
-   models:[["Change · ChangeFormer","clear-cut extent"],["Fusion · S1+S2 UNet","wet-season continuity"],["Grounding · DINO-RS","road segments"]],
+   models:[["Change · Change-vector analysis","clear-cut extent"],["Fusion · Optical + SAR","wet-season continuity"],["Grounding · Spectral masks","clearing regions"]],
    actions:[3,4,1]}},
  {id:"creekfire",n:"Sierra Nevada Fire Scar",cat:"fire",lat:37.02,lon:-119.16,icon:"🔥",mode:"change",region:"USA · California",
   story:"Creek Fire severity + recovery",
@@ -967,7 +990,7 @@ const SITES=[
      ["False regreen flagged in 2022","The 2022 'green' pulse was invasive annual grass; conifer return under 5% by 2024.",.72],
      ["Hydro-risk zones boxed","High-severity boxes overlay three watersheds — debris-flow watch for winter storms.",.81]],
    impact:["Severity map six days faster than the manual BAER draft","Debris-flow watch boxes routed to winter patrols","Recovery series drives replanting-site selection"],
-   models:[["Change · ChangeFormer","dNBR severity"],["Fusion · S1+S2 UNet","smoke-day check"],["CDVQA","recovery status"]],
+   models:[["Change · Change-vector analysis","dNBR severity"],["Fusion · Optical + SAR","smoke-day check"],["Change-QA · Mask-derived delta","recovery status"]],
    actions:[3,1,5]}},
  {id:"nile",n:"Nile Delta",cat:"agri",lat:30.90,lon:31.20,icon:"🌾",mode:"change",region:"Egypt · Mediterranean coast",
   story:"Delta farmland vs sea and city",
@@ -987,7 +1010,7 @@ const SITES=[
      ["Urban fill +12% of tile","Flat-bright radar texture marks new informal fill crossing two canal buffers.",.78],
      ["Rosetta mouth −140 m","Coastline retreat concentrates at the promontory; accretion on the flanks.",.70]],
    impact:["Parcel list for drainage and re-irrigation pilots","Canal-buffer encroachment boxes for enforcement","Retreat-rate series feeds coastal-defence planning"],
-   models:[["Change · ChangeFormer","salinity + fill"],["Fusion · S1+S2 UNet","fill confirmation"],["Caption · LLaVA-RS","sector briefs"]],
+   models:[["Change · Change-vector analysis","salinity + fill"],["Fusion · Optical + SAR","fill confirmation"],["Caption · Land-cover classifier","sector briefs"]],
    actions:[3,4,1]}},
  {id:"dubai",n:"Dubai Coast",cat:"coastal",lat:25.00,lon:55.10,icon:"🏝️",mode:"fuse",region:"UAE · Gulf coast",
   story:"Engineered coastline growth",
@@ -1007,8 +1030,27 @@ const SITES=[
      ["Nourishment beach +210 m wide","Sectors 3–5 beach widened since 2022; sand budget estimated from area change.",.76],
      ["Dredge plumes tracked by SAR roughness","Three plume trails during construction windows; turbidity correlation r = 0.71.",.71]],
    impact:["Unpermitted spur flagged with box + date for review","Sand-budget table for nourishment planning","Plume-trail evidence attached to the environmental audit"],
-   models:[["Change · ChangeFormer","shoreline position"],["Fusion · S1+S2 UNet","haze-proof land/water"],["VQA · RemoteCLIP-QLoRA","permit Q&A"]],
-   actions:[3,4,2]}}
+   models:[["Change · Change-vector analysis","shoreline position"],["Fusion · Optical + SAR","haze-proof land/water"],["VQA · Spectral + joint v2 scorer","cover Q&A"]],
+   actions:[3,4,2]}},
+ {id:"kaziranga",n:"Kaziranga Floodplain",cat:"flood",lat:26.58,lon:93.17,icon:"🌊",mode:"change",region:"India · Brahmaputra floodplain",
+  story:"Active braided channels + seasonal flooding",
+  sens:"S2 + S1 (floodplain pair)",tile:"512px · EPSG:4326",cov:"26.58°N 93.17°E",cloud:"1% · S1+S2 ready",
+  stats:[["Water 2%","#5b8cff"],["Vegetation 74%","#3fae5a"],["Bare/silt 16%","#b99b6b"],["Built-up 7%","#9aa0a6"]],
+  seed:23,water:{x:.35,y:.42,w:.38,h:.22},change:{x:.30,y:.35,w:.42,h:.30},
+  pal:["#3a6b2f","#4a7c3a","#557d33","#6b8f3e"],base:["#243d1f","#2e5226"],urb:8,parcels:false,feat:"flood",roads:false,
+  objects:"braided river channels, floodplain grassland, alluvial sandbars",
+  work:{
+   tagline:"Active Brahmaputra floodplain channels — reliable water grounding and optical + SAR fusion site",
+   problem:"Floodplain wetlands and braided channels around Kaziranga shift rapidly between dry winter passes and post-monsoon stages, requiring repeatable water localisation and optical-SAR continuity when clouds obscure optical passes.",
+   approach:"Co-registered Sentinel-2 L2A pairs (Feb and Nov 2024) paired with Sentinel-1 RTC backscatter. Spectral NDWI grounding isolates channel segments while change-vector analysis and optical-SAR fusion track seasonal inundation.",
+   kpis:[["~2%","channel water share"],["8","connected water regions"],["2024","Feb + Nov S2 pair"],["S1+S2","dual-modality ready"]],
+   timeline:[["2024-02-12","Dry-season Sentinel-2 baseline pass"],["2024-04-13","Sentinel-1 VV/VH SAR pass registered"],["2024-11-18","Post-monsoon Sentinel-2 pass — active channel extent"]],
+   sensors:[["Sentinel-2A/B","B02 B03 B04 B08 B11","10 m","5 d","2024-02-12 / 2024-11-18","Channel NDWI grounding, vegetation/silt"],["Sentinel-1A","C-band VV+VH","10 m","12 d","2024-04-13","SAR water confirmation and land-cover fusion"]],
+   findings:[["Active braided river channels","Spectral NDWI isolates connected channel segments across the floodplain tile.",.72],
+     ["Seasonal floodplain contrast","Bi-temporal comparison separates shifting sandbars and inundated margins between Feb and Nov 2024.",.76]],
+   impact:["Serves as the primary active-water floodplain benchmark site in the mission corpus","Pairs optical grounding and SAR fusion on one verified Assam corridor"],
+   models:[["Grounding · Spectral masks","NDWI channel boxes"],["Change · Change-vector analysis","Feb → Nov floodplain delta"],["Fusion · Optical + SAR","S2 + S1 land-cover check"]],
+   actions:[2,3,4]}}
 ];
 </script>
 <script>
@@ -2299,7 +2341,7 @@ async function fetchActivity(){
   rebuildMarkers();
   const n=S.activity.quakes.length+S.activity.events.length;
   if(n)toast(n+" live activity events loaded · USGS + NASA EONET");
-  $("hdrLiveTxt").textContent=(S.gibsOK!==false?"GIBS LIVE · ":"")+n+" EVENTS";
+  $("hdrLive").title=(S.gibsOK!==false?"GIBS imagery connected · ":"")+n+" live events";
 }
 
 /* ---------- state mutators ---------- */
@@ -3118,7 +3160,7 @@ function makeCustomSite(lat,lon){
       findings:[["Window registered","The pinned window is co-registered to the daily GIBS pass; region context is "+region+".",.74],
         ["Awaiting targeted query","Run a preset or free-text query to dispatch the describe / ground / change / fuse agents.",.7]],
       impact:["Ad-hoc site pinned to the mission list for follow-up","Full trace available for every query in Insights"],
-      models:[["Caption · LLaVA-RS","window summaries"],["Grounding · DINO-RS","query targets"]],
+      models:[["Caption · Land-cover classifier","window summaries"],["Grounding · Spectral masks","query targets"]],
       actions:[1,3,4]},
     seed, water:{x:.45,y:.45,w:.30,h:.26}, change:{x:.4,y:.35,w:.3,h:.28}
   };
@@ -3126,6 +3168,9 @@ function makeCustomSite(lat,lon){
 
 /* ---------- open / close ---------- */
 function openWorkspace(lat,lon,siteIdx){
+  cancelAiRequest();
+  uploadedImage=null;
+  lastRes=null;
   hideSitePop();
   /* A mission dossier describes a ~0.4° tile centred on the site pin, so
      the window only adopts the site when the query point actually falls
@@ -3150,7 +3195,7 @@ function openWorkspace(lat,lon,siteIdx){
   /* modal chrome */
   const cat=CATS[s.cat]||CATS.custom;
   wsEl.title.textContent=s.n;
-  wsEl.sub.innerHTML='<span style="color:'+cat.c+'">'+cat.label+"</span> · "+fmtLL(lat,lon)+" · "+s.region;
+  wsEl.sub.innerHTML='<span style="color:'+cat.c+'">'+esc(cat.label)+"</span> · "+fmtLL(lat,lon)+" · "+esc(s.region);
   wsEl.date.value=(providerById(WS.layer).fixed)||WS.date;
   wsBoxesGeo=[];wsEl.boxes.innerHTML="";   /* stale boxes from the previous window must not survive the reopen */
   buildLayerSelect();
@@ -3169,6 +3214,7 @@ function openWorkspace(lat,lon,siteIdx){
   toast("Workspace open — drag imagery to pan, scroll to zoom");
 }
 function closeWs(){
+  cancelAiRequest();
   wsEl.modal.classList.remove("open");
   wsOpen=false;
   wsBoxesGeo=[];wsEl.boxes.innerHTML="";   /* boxes belong to this window only */
@@ -3399,7 +3445,7 @@ let wsSub="overview";
 function renderDossier(){
   const s=S.sites[WS.siteIdx];if(!s)return;
   const w=s.work||{};
-  let h='<div class="wsub">';
+  let h='<p class="ai-status"><strong>Reference dossier.</strong> These curated examples and proposed methods are not the result of your current query. Use Ask AI for analysis with a trace.</p><div class="wsub">';
   for(const t of WSTABS)h+='<button data-s="'+t[0]+'" class="'+(wsSub===t[0]?"on":"")+'">'+t[1]+"</button>";
   h+="</div>";
   const cat=CATS[s.cat]||CATS.custom;
@@ -3500,7 +3546,7 @@ function renderScenes(){
   h+='<div class="scene-card"><h5>Analysis pair (agent pipeline)</h5>';
   h+='<div class="kv"><span class="k">optical</span><span>Sentinel-2 L2A · 10 m · 5 d</span></div>';
   h+='<div class="kv"><span class="k">radar</span><span>Sentinel-1 GRD VV/VH · 10 m · 12 d</span></div>';
-  h+='<div class="kv"><span class="k">ground truth</span><span>GIBS daily mosaic registration</span></div>';
+  h+='<div class="kv"><span class="k">analysis source</span><span>See the returned trace for available tiles and acquisition dates</span></div>';
   h+="</div>";
   h+='<div class="doc-sec"><h4>Data sources</h4><p style="font-size:12px">Daily imagery from <a class="src-link" href="https://worldview.earthdata.nasa.gov" target="_blank" rel="noopener">NASA Worldview / GIBS</a>; live seismicity from <a class="src-link" href="https://earthquake.usgs.gov" target="_blank" rel="noopener">USGS</a>; volcano and storm events from <a class="src-link" href="https://eonet.gsfc.nasa.gov" target="_blank" rel="noopener">NASA EONET</a>. All feeds are open, key-free and public-domain.</p></div>';
   wsEl.scenes.innerHTML=h;
@@ -3511,13 +3557,14 @@ function renderScenes(){
    ================================================================ */
 function classify(q){
   q=q.toLowerCase();
-  const change=/change|before|after|difference|compare|become/.test(q);
   const target=targetClass(q);
-  if(!change&&target&&/check(?:ing)? if|is there|are there|any/.test(q))return"vqa";
-  if(!change&&/highlight|box|where|water body|locate|ground|find the|check(?:ing)? for|detect|show me/.test(q))return"ground";
+  const change=/change|before|after|difference|compare|become/.test(q)||(/\b(increas\w*|decreas\w*|remain\w*)\b/.test(q)&&!!target);
+  if(!change&&/\b(describe|description|overview|summar\w*|caption)\b/.test(q))return"describe";
+  if(!change&&target&&/\b(check(?:ing)? if|is there|are there|any)\b/.test(q))return"vqa";
+  if(!change&&/\b(highlight|box|where|water ?bod(?:y|ies)|locate|ground|find the|check(?:ing)? for|detect|show me|pinpoint|outline|delineate|segment)\b/.test(q))return"ground";
   if(change)return /increas|decreas|same|remain/.test(q)?"change-qa":"change";
-  if(/sar|radar|fusion|together|both|cloud/.test(q))return"fuse";
-  if(/\bwhat\b|which|how many|how much|does\b/.test(q))return"vqa";
+  if(/\b(sar|radar|fusion|fuse|together|both|cloud)\b/.test(q))return"fuse";
+  if(/\b(what|which|how many|how much|does)\b/.test(q))return"vqa";
   return"describe";
 }
 function targetClass(q){
@@ -3539,7 +3586,21 @@ function pq(n){
   setWsTab("ai");
   ask();
 }
-let lastRes=null,aiBusy=false,EXPLAIN_MODE="box";
+let lastRes=null,aiBusy=false,EXPLAIN_MODE="box",aiActiveHolder=null;
+let aiRequestController=null,aiRequestSeq=0,uploadedImage=null;
+function setAiBusy(busy){
+  aiBusy=busy;
+  document.querySelectorAll("#aiForm button,#aiForm input,.presets button,#imageUpload,#clearUpload,#explainToggle button").forEach(el=>el.disabled=busy);
+  if($("aiForm"))$("aiForm").setAttribute("aria-busy",String(busy));
+  if($("askButton"))$("askButton").textContent=busy?"Working…":"Ask";
+}
+function cancelAiRequest(){
+  aiRequestSeq++;
+  if(aiRequestController)aiRequestController.abort();
+  aiRequestController=null;
+  aiActiveHolder=null;
+  setAiBusy(false);
+}
 function addMsg(who,html){
   const d=document.createElement("div");
   d.className="msg "+who;
@@ -3550,30 +3611,34 @@ function addMsg(who,html){
   return d;
 }
 function agentSteps(){
-  return '<div class="steps">'+[1,2,3,4,5,6].map(i=>'<span class="step" id="aiS'+i+'">'+["register","fetch","featurise","reason","ground","report"][i-1]+"</span>").join("")+"</div>";
+  return '<div class="steps">'+[1,2,3,4,5,6].map(i=>'<span class="step" data-step="'+i+'">'+["register","fetch","featurise","reason","ground","report"][i-1]+"</span>").join("")+"</div>";
 }
 function setAiStep(n){
   for(let i=1;i<=6;i++){
-    const el=$("aiS"+i);if(!el)continue;
+    const el=aiActiveHolder&&aiActiveHolder.querySelector('[data-step="'+i+'"]');if(!el)continue;
     el.className="step"+(i<n?" done":i===n?" on":"");
   }
 }
 function renderAiTab(){
   const s=S.sites[WS.siteIdx]||S.sites[0];
-  let h='<div class="doc-sec"><h4>Ask the agent pipeline</h4><p>Grounded on the current window — '+esc(s.n)+". Answers carry confidence, boxes and a JSON trace.</p></div>";
-  h+='<div id="chat"></div>';
-  h+='<div class="presets">'+[1,2,3,4,5].map(n=>'<button onclick="pq('+n+')">Q'+n+"</button>").join("")+"</div>";
-  h+='<div id="aiForm"><input id="qinput" placeholder="e.g. highlight the vegetation here" autocomplete="off"><button class="btn primary sm" onclick="ask()">Ask</button></div>';
+  let h='<div class="doc-sec"><h4>Ask the agent pipeline</h4><p>Ask about '+esc(s.n)+" or upload an image. Live answers include the input metadata and evidence used.</p></div>";
+  h+='<div class="ai-status" id="aiConnection" role="status"></div>';
+  h+='<div class="presets">'+[1,2,3,4,5].map(n=>'<button onclick="pq('+n+')" title="'+esc(QP[n])+'" aria-label="'+esc(QP[n])+'">Q'+n+"</button>").join("")+"</div>";
+  h+='<div id="aiForm"><input id="qinput" aria-label="Question about the satellite image" maxlength="2000" placeholder="e.g. highlight the vegetation here" autocomplete="off"><button id="askButton" class="btn primary sm" onclick="ask()">Ask</button></div>';
+  h+='<div class="ai-upload"><label for="imageUpload">Upload image</label><input id="imageUpload" type="file" accept=".tif,.tiff,.geotiff,.jp2,.png,.jpg,.jpeg"><button id="clearUpload" class="btn sm" hidden onclick="clearUploadedImage()">Use site imagery</button></div><div id="uploadStatus" role="status">GeoTIFF, JP2, PNG or JPEG. RGB images have no geographic coordinates.</div>';
   h+='<div class="explain-toggle" id="explainToggle"><span>Evidence</span>';
   for(const mode of [["box","Box"],["shap","SHAP"],["lime","LIME"]])
     h+='<button data-mode="'+mode[0]+'" class="'+(EXPLAIN_MODE===mode[0]?"on":"")+'">'+mode[1]+"</button>";
   h+="</div>";
+  h+='<div id="chat" role="log" aria-label="Analysis conversation" aria-live="polite"></div>';
   h+='<div id="aiExtra"></div>';
   h+='<div id="registry">';
-  [["r-cap","Caption · LLaVA-RS"],["r-ground","Grounding · DINO-RS"],["r-change","Change · ChangeFormer"],["r-fuse","Fusion · S1+S2 UNet"],["r-vqa","VQA · RemoteCLIP-QLoRA"]]
+  [["r-cap","Caption · land cover"],["r-ground","Grounding · spectral indices"],["r-change","Change · pixel comparison"],["r-fuse","Fusion · optical + SAR"],["r-vqa","VQA · image evidence"]]
     .forEach(r=>{h+='<div class="spec" id="'+r[0]+'"><span class="dot"></span><span class="sn">'+r[1]+'</span><span class="pill">standby</span></div>';});
   h+="</div>";
   wsEl.ai.innerHTML=h;
+  updateAiConnection();
+  $("imageUpload").addEventListener("change",uploadImage);
   $("qinput").addEventListener("keydown",e=>{if(e.key==="Enter")ask()});
   $("explainToggle").querySelectorAll("button").forEach(b=>b.onclick=()=>{
     EXPLAIN_MODE=b.dataset.mode;
@@ -3588,12 +3653,12 @@ function setReg(t){
     const p=e.querySelector(".pill");p.textContent="standby";p.className="pill";
   });
   const el=$(m[t]);
-  if(el){el.classList.add("on");const p=el.querySelector(".pill");p.textContent="● LIVE";p.className="pill live";}
+  if(el){el.classList.add("on");const p=el.querySelector(".pill");p.textContent=window.__BACKEND_URL?"selected":"demo";p.className="pill live";}
 }
 function recordRun(task,site,conf,q){
   S.sess.q++;
   S.sess.covered.add(site.id);
-  const map={describe:"describe",ground:"ground",change:"change","change-qa":"change",fuse:"fuse",vqa:"describe"};
+  const map={describe:"describe",ground:"ground",change:"change","change-qa":"change",fuse:"fuse",vqa:"vqa"};
   COVERED.add(map[task]);
   HISTORY.push({t:Date.now(),task,site:site.n,q,conf,layer:WS.layer,date:WS.date,lat:+WS.lat.toFixed(2),lon:+WS.lon.toFixed(2)});
 }
@@ -3615,7 +3680,7 @@ function drawWsBoxes(task,payload){
   }
   /* A real backend response with no component boxes means "none found";
      never resurrect the demo site's synthetic water polygon over it. */
-  const isBackendResponse=payload&&payload.visual;
+  const isBackendResponse=payload&&(payload.run_id||payload.visual||payload.abstained!==undefined);
   if(!boxes.length&&!isBackendResponse){
     let box=null,label="";
     if(task==="ground"&&s.water&&target==="water"){box=s.water;label="water body · high confidence";}
@@ -3653,64 +3718,28 @@ function positionWsBoxes(){
     d.style.left=(clamp(x0,0,1)*100)+"%";d.style.top=(clamp(y0,0,1)*100)+"%";
     d.style.width=(clamp(x1,0,1)-clamp(x0,0,1))*100+"%";
     d.style.height=(clamp(y1,0,1)-clamp(y0,0,1))*100+"%";
-    d.innerHTML="<span>"+b.label+"</span>";
+    const label=document.createElement("span");label.textContent=b.label;d.appendChild(label);
     wsEl.boxes.appendChild(d);
   }
 }
 async function ask(){
   if(aiBusy)return;
-  const q=$("qinput").value.trim();
+  const input=$("qinput"),q=input&&input.value.trim();
   if(!q){toast("Type a query or use a preset");return;}
-  const s=S.sites[WS.siteIdx];if(!s){toast("No site context — open a workspace first");return;}
-  aiBusy=true;
-  setWsTab("ai");
-  addMsg("user",esc(q));
+  const s=S.sites[WS.siteIdx];if(!s)return;
   const task=classify(q);
-  setReg(task);
-  const holder=addMsg("assistant",'<div class="mhead2">agent · '+task+"</div>"+agentSteps()+'<div id="aiOut">dispatching…</div>');
-  const w=s.work||{};
-  const find=(w.findings||[])[0]||["","baseline window",.72];
-  const conf=Math.min(.93,(find[2]||.72)+.02);
-  const steps=[["register","window → "+fmtLL(WS.lat,WS.lon)+" · "+WS.span.toFixed(2)+"°",250],
-    ["fetch","GIBS "+providerById(WS.layer).name+" · "+(WS.date)+" + S1 VV",420],
-    ["featurise","tile 512 · co-reg RMSE 0.4 px",330],
-    ["reason",MODEL[task]+" "+(task==="fuse"?"fusing optical+SAR":"inference"),460],
-    ["ground",task==="ground"?"DINO-RS → 1 region boxed":"mask + confidence attached",300],
-    ["report","answer + trace + history",260]];
-  for(let i=0;i<steps.length;i++){
-    setAiStep(i+1);
-    const out=$("aiOut");
-    if(out)out.innerHTML='<span class="spin" style="display:inline-block;vertical-align:-2px"></span> '+esc(steps[i][1]);
-    await new Promise(r=>setTimeout(r,steps[i][2]));
-  }
-  let ans="";
-  if(task==="describe")ans="Registered window over <b>"+esc(s.n)+"</b> ("+esc(s.region)+"). The pass shows "+esc(s.objects||"mixed terrain")+". Land-cover mix: "+(s.stats||[]).slice(0,3).map(x=>esc(x[0])).join(", ")+". <span class='b'>Confidence "+Math.round(conf*100)+"%</span> — see the boxed window on the imagery.";
-  else if(task==="ground"){
-    const target=targetClass(q)||"target";
-    ans="Requested target: <span class='b'>"+esc(target.replace(/_/g," "))+"</span>. "+esc((w.findings||[])[0]?w.findings[0][1]:"The auditable spectral evidence is attached to this window.")+" <span class='b'>Grounding confidence "+Math.round(conf*100)+"%</span>.";
-  }
-  else if(task==="change")ans="Bi-temporal pair registered. "+esc((w.findings||[])[0]?w.findings[0][0]:"Change zone")+": "+esc((w.findings||[])[0]?w.findings[0][1]:"change detected in the boxed zone")+" <span class='b'>Change confidence "+Math.round(conf*100)+"%</span>. Timeline anchor: "+esc((w.timeline||[]).length?w.timeline[0][0]:"pair registered today")+".";
-  else if(task==="change-qa")ans="Answer: <span class='b'>"+esc(((w.kpis||[])[0]||["+0%","net change"])[0])+"</span> for the queried class in this window — "+esc(((w.kpis||[])[0]||["",""])[1]||"see Findings tab for the full breakdown")+". CDVQA confidence "+Math.round(conf*100)+"%.";
-  else if(task==="fuse")ans="Fusion result on optical + SAR: "+esc((w.findings||[])[1]?w.findings[1][1]:"S1 VV supplies the cloud-piercing mask; S2 confirms on the clear pass")+" <span class='b'>Fusion confidence "+Math.round(conf*100)+"%</span>.";
-  else ans="Grounded answer: the window is dominated by "+esc((s.stats||[["mixed cover",""]])[0][0])+", with "+esc(s.objects||"field mosaic and drainage")+" registered for parcel-level queries. <span class='b'>VQA confidence "+Math.round(conf*100)+"%</span>.";
-  const out=$("aiOut");
-  if(out){
-    out.innerHTML=ans+'<div style="margin-top:6px"><button class="btn sm" onclick="toggleTrace()">trace JSON</button> <span class="mono" style="font-size:10px;color:var(--muted-foreground)">'+MODEL[task]+"</span></div>";
-  }
-  lastRes={task,site:s.id,conf,q,ts:Date.now(),window:{lat:+WS.lat.toFixed(3),lon:+WS.lon.toFixed(3),span:+WS.span.toFixed(3),layer:WS.layer,date:WS.date},model:MODEL[task]};
-  recordRun(task,s,conf,q);
-  drawWsBoxes(task,{raw:{target:targetClass(q),query:q}});
-  drawDonut(conf);
-  renderInsightsSoon();
-  $("qinput").value="";
-  aiBusy=false;
+  setWsTab("ai");setReg(task);
+  addMsg("user",esc(q));
+  const holder=addMsg("assistant",'<div class="mhead2">Illustrative demo · '+esc(task)+'</div><p>This example uses the mission dossier; no image inference was run. Connect the backend to analyse imagery.</p><div>'+esc(s.work?.findings?.[0]?.[1]||s.objects||"Open the Dossier tab to explore this location.")+'</div><button class="btn sm" onclick="connectBackend()">Connect backend</button>');
+  holder.dataset.mode="demo";
+  input.value="";
 }
 let insTimer=null;
 function renderInsightsSoon(){clearTimeout(insTimer);insTimer=setTimeout(()=>{if($("insModal").classList.contains("open"))renderInsights();},300)}
 function drawDonut(conf){
   let ex=$("aiExtra");
   if(!ex)return;
-  if(!$("#aiDonut")){
+  if(!$("aiDonut")){
     ex.innerHTML='<div class="donut-wrap"><canvas id="aiDonut" width="84" height="84"></canvas><div class="dl" id="aiDonutL"></div></div>';
   }
   const cv=$("aiDonut"),c=cv.getContext("2d");
@@ -3721,19 +3750,20 @@ function drawDonut(conf){
   c.beginPath();c.arc(42,42,34,-Math.PI/2,-Math.PI/2+conf*Math.PI*2);c.stroke();
   c.fillStyle="hsl(210 40% 96%)";c.font="300 15px 'Geist Mono',monospace";c.textAlign="center";
   c.fillText(Math.round(conf*100)+"%",42,47);
-  $("aiDonutL").innerHTML="answer confidence <b>"+Math.round(conf*100)+"%</b><br>model "+esc(MODEL[lastRes.task])+"<br>window "+fmtLL(WS.lat,WS.lon);
+  $("aiDonutL").innerHTML="answer confidence <b>"+Math.round(conf*100)+"%</b><br>model "+esc(lastRes.model||MODEL[lastRes.task]||"Unavailable")+"<br>input "+esc(lastRes.input_name||fmtLL(lastRes.window.lat,lastRes.window.lon));
 }
-function toggleTrace(){
-  let t=$("aiTrace");
-  if(!t){
-    t=document.createElement("pre");
-    t.id="aiTrace";
-    t.style.cssText="margin-top:8px;background:hsl(224 33% 4%);border:1px solid hsl(218 20% 22%);border-radius:8px;padding:10px;font-family:var(--mono);font-size:10.5px;overflow-x:auto;color:hsl(210 40% 90%)";
-    $("aiExtra").appendChild(t);
-  }
-  t.style.display=t.style.display==="none"?"":"none";
-  t.textContent=JSON.stringify(lastRes,null,2);
+function toggleTrace(button){
+  const holder=button&&button.closest(".msg.assistant");
+  if(!holder||!holder.result)return;
+  let trace=holder.querySelector(".ai-trace");
+  if(!trace){
+    trace=document.createElement("pre");trace.className="ai-trace";
+    trace.textContent=JSON.stringify(holder.result,null,2);
+    holder.appendChild(trace);
+  }else trace.hidden=!trace.hidden;
+  button.setAttribute("aria-expanded",String(!trace.hidden));
 }
+
 </script>
 <script>
 /* ================================================================
@@ -3985,7 +4015,7 @@ $("tlRange").addEventListener("input",e=>{stopTl();tlShow(+e.target.value)});
 $("tlDays").addEventListener("change",()=>{stopTl();tlState.days=+$("tlDays").value;openTl()});
 
 /* ---------- insights ---------- */
-const CAPS=[["describe","Caption · LLaVA-RS"],["ground","Grounding · DINO-RS"],["change","Change · ChangeFormer"],["fuse","Fusion · S1+S2 UNet"],["vqa","VQA · RemoteCLIP"]];
+const CAPS=[["describe","Caption · Land-cover head"],["ground","Grounding · Spectral indices"],["change","Change · CVA comparison"],["fuse","Fusion · Optical + SAR"],["vqa","VQA · Spectral + scorer"]];
 function renderInsights(){
   const h=[];
   h.push('<div class="stats-grid">'+
@@ -4059,20 +4089,21 @@ function renderDocs(){
   <h4>Agent pipeline</h4>
   <pre>query → classify → [ describe | ground | change | fuse | vqa ]
   → register window (lat, lon, span, layer, date)
-  → fetch    GIBS pass + S1 VV pair
+  → fetch    uploaded image or available Sentinel scene(s)
   → featurise tile 512 · co-reg
-  → reason   LLaVA-RS · GroundingDINO-RS · ChangeFormer · S1+S2 UNet · CDVQA
+  → reason   spectral indices · land cover · pixel change · late fusion
   → ground   box + mask + confidence
   → report   answer · trace JSON · history · capability coverage</pre>
   <h4>Model registry</h4>
   <table class="dt">
     <tr><th>agent</th><th>model</th><th>job</th></tr>
-    <tr><td>caption</td><td>LLaVA-RS + RemoteCLIP-QLoRA</td><td>describe the window</td></tr>
-    <tr><td>grounding</td><td>GroundingDINO-RS</td><td>box the queried region</td></tr>
-    <tr><td>change</td><td>ChangeFormer + CDVQA</td><td>bi-temporal difference QA</td></tr>
-    <tr><td>fusion</td><td>S1+S2 Fusion-UNet</td><td>cloud-piercing water/urban</td></tr>
-    <tr><td>vqa</td><td>RemoteCLIP-QLoRA</td><td>natural-language QA</td></tr>
+    <tr><td>caption</td><td>Land-cover evidence</td><td>describe supported image features</td></tr>
+    <tr><td>grounding</td><td>Spectral masks and components</td><td>locate supported land-cover classes</td></tr>
+    <tr><td>change</td><td>Change-vector analysis</td><td>compare two registered dates</td></tr>
+    <tr><td>fusion</td><td>Optical + SAR late fusion</td><td>combine available sensor evidence</td></tr>
+    <tr><td>vqa</td><td>Spectral rules / trained scorer when installed</td><td>answer supported image questions</td></tr>
   </table>
+  <p>The header and Ask AI panel distinguish connected analysis from illustrative examples. Missing model files select the spectral fallback. Unsupported objects are abstained on. A live request failure stays an error and can be retried. The globe's display layer and date do not replace the acquisition dates in the analysis trace.</p>
   <h4>WMS contract (GIBS, key-free)</h4>
   <pre><b>GET</b> https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi
   ?SERVICE=WMS&amp;REQUEST=GetMap&amp;VERSION=1.3.0
@@ -4113,7 +4144,15 @@ function renderHelp(){
 
 /* ---------- global keyboard ---------- */
 addEventListener("keydown",e=>{
-  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.target.tagName==="TEXTAREA")return;
+  if(e.key==='Tab'){
+    const modal=[...document.querySelectorAll('.modal.open')].at(-1);
+    if(modal){
+      const items=[...modal.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length);
+      const first=items[0],last=items.at(-1);
+      if(first&&((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)||!modal.contains(document.activeElement))){e.preventDefault();(e.shiftKey?last:first).focus();}
+    }
+    return;
+  }
   if(e.key==="Escape"){
     if($("tlModal").classList.contains("open"))closeTl();
     else if(wsOpen)closeWs();
@@ -4123,6 +4162,7 @@ addEventListener("keydown",e=>{
     else{hideSitePop();exitPass();}
     return;
   }
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.target.tagName==="TEXTAREA")return;
   if(e.key==="?"){$("helpModal").classList.contains("open")?closeModal("helpModal"):$("hbHelp").click();return;}
   const k=e.key.toLowerCase();
   if(k>="1"&&k<="8"){const p=BASE_PROVIDERS[+k-1];if(p)setBase(p.id);return;}
@@ -4135,6 +4175,17 @@ addEventListener("keydown",e=>{
 });
 /* click on modal backdrop closes */
 for(const id of ["insModal","docModal","helpModal","tlModal","wsModal"]){
+  const modal=$(id);
+  modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+  if(!modal.hasAttribute('aria-labelledby'))modal.setAttribute('aria-label',modal.querySelector('h3')?.textContent||'SatQuery dialog');
+  let wasOpen=false,returnFocus=null;
+  new MutationObserver(()=>{
+    const isOpen=modal.classList.contains('open');
+    if(isOpen===wasOpen)return;
+    wasOpen=isOpen;
+    if(isOpen){returnFocus=document.activeElement;modal.querySelector('button,input,select')?.focus({preventScroll:true});}
+    else if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
+  }).observe(modal,{attributes:true,attributeFilter:['class']});
   $(id).addEventListener("pointerdown",e=>{
     if(e.target.id===id){
       if(id==="tlModal")closeTl();
@@ -4143,6 +4194,7 @@ for(const id of ["insModal","docModal","helpModal","tlModal","wsModal"]){
     }
   });
 }
+document.querySelectorAll('button[title],input[title],select[title]').forEach(el=>{if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.title);});
 
 addEventListener("resize",()=>{
   if(innerWidth>720)document.querySelectorAll(".hidden-mobile").forEach(e=>e.classList.remove("hidden-mobile"));
@@ -4162,24 +4214,8 @@ addEventListener("resize",()=>{
   await initGlobe();
   window.__SIM_ASK=ask;
   window.__QA={S,WS,openWorkspace,flyTo,enterPass,exitPass,addOverlay,setBase,setCtx,pq,ask,renderInsights,exportSession,openTl};
-  // probe backend; if live, swap ask() for the real one
-  (async()=>{
-    try{
-      const r=await fetch("http://localhost:7860/health",{signal:AbortSignal.timeout(1800)});
-      if(r.ok){
-        const d=await r.json();
-        window.__BACKEND_URL="http://localhost:7860";
-        $("hdrLiveTxt").textContent="AI LIVE";
-        toast("SatQuery AI backend connected -- real inference enabled");
-        // patch in the real ask implementation
-        window.ask=askReal;
-        window.__QA.ask=askReal;
-        console.log("[SatQuery] backend tools:",d.tools.map(t=>t.name));
-      }
-    }catch(e){
-      console.log("[SatQuery] backend not found, using demo stubs");
-    }
-  })();
+  await connectBackend();
+
 })();
 </script>
 <script>
@@ -4190,188 +4226,151 @@ addEventListener("resize",()=>{
    trace JSON and boxes are reused -- nothing visual changes.
    ================================================================ */
 
-const BACKEND_SITES_CACHE={};
-
-/* Map the current workspace site to the backend site_id */
-function _siteId(){
-  const s=S.sites[WS.siteIdx];
-  return s?s.id:null;
+let backendHealth=null,backendConnecting=false,backendOnline=false;
+function updateAiConnection(message){
+  const live=backendOnline;
+  $("hdrLiveTxt").textContent=live?"AI CONNECTED":window.__BACKEND_URL?"AI OFFLINE":"DEMO";
+  const el=$("aiConnection");if(!el)return;
+  const trained=backendHealth&&backendHealth.inference_mode==='trained';
+  const state=live
+    ? '<strong>Backend connected · '+(trained?'trained models':'spectral mode')+'.</strong> '+(backendHealth.data_available?'Cached site imagery is available.':'Upload an image or fetch site imagery online.')+' The trace identifies the scenes actually analysed.'
+    : window.__BACKEND_URL?'<strong>Backend unavailable.</strong> Restart the server and reconnect to retry analysis.':'<strong>Demonstration mode.</strong> Examples are illustrative. Start the backend for image analysis.';
+  el.innerHTML=state+(message?' '+esc(message):'')+' <button class="btn sm" onclick="connectBackend()">'+(backendConnecting?'Connecting…':'Reconnect')+'</button>';
 }
-
-/* Build the tile_paths for the query based on intent + manifest */
-async function _resolveTilePaths(task,query){
-  const sid=_siteId();
-  if(!sid)return[];
-  // ask the backend for its manifest once per site
-  if(!BACKEND_SITES_CACHE[sid]){
-    try{
-      const r=await fetch(window.__BACKEND_URL+"/sites",{signal:AbortSignal.timeout(3000)});
-      if(r.ok){
-        const m=await r.json();
-        Object.assign(BACKEND_SITES_CACHE,m);
-      }
-    }catch(e){}
-  }
-  const entry=BACKEND_SITES_CACHE[sid];
-  if(!entry)return[];
-  const s2=(entry.s2||[]).map(x=>x.path);
-  const s1=(entry.s1||[]).map(x=>x.path);
-  // bi-temporal tasks need two S2 tiles; fuse needs S2 + S1
-  if((task==="change"||task==="change-qa")&&historicalPair(query)){
-    return[];   // let the backend choose/fetch the widest verified pair
-  }
-  if(task==="change"||task==="change-qa"){
-    return s2.slice(0,2);
-  }
-  if(task==="fuse"){
-    const opt=s2[0];
-    const sar=s1[0];
-    return[opt,sar].filter(Boolean);
-  }
-  return[s2[0]].filter(Boolean);
+async function connectBackend(){
+  if(backendConnecting)return;
+  backendConnecting=true;updateAiConnection();
+  const candidates=[];
+  if(location.protocol==='http:'||location.protocol==='https:')candidates.push(location.origin);
+  candidates.push('http://localhost:7860','http://127.0.0.1:7860');
+  try{
+    for(const base of [...new Set(candidates)]){
+      try{
+        const response=await fetch(base+'/health',{signal:AbortSignal.timeout(10000)});
+        if(!response.ok)continue;
+        const data=await response.json();
+        if(data.status!=='ok'||!Array.isArray(data.tools))continue;
+        window.__BACKEND_URL=base;backendHealth=data;backendOnline=true;
+        window.ask=askReal;
+        if(window.__QA)window.__QA.ask=askReal;
+        updateAiConnection();return;
+      }catch(error){/* The next local endpoint may be running. */}
+    }
+    backendOnline=false;
+  }finally{backendConnecting=false;updateAiConnection();}
 }
-
+function clearUploadedImage(){
+  uploadedImage=null;
+  $("imageUpload").value="";
+  $("clearUpload").hidden=true;
+  $("uploadStatus").textContent="Using site imagery. GeoTIFF, JP2, PNG or JPEG can be uploaded.";
+  wsBoxesGeo=[];positionWsBoxes();
+}
+async function uploadImage(){
+  const file=$("imageUpload").files[0];if(!file||aiBusy)return;
+  if(!window.__BACKEND_URL){$("uploadStatus").textContent="Connect the backend before uploading an image.";$("imageUpload").value="";return;}
+  const benchmark=/\.(png|jpe?g)$/i.test(file.name);
+  if(!/\.(?:(?:geo)?tiff?|jp2|png|jpe?g)$/i.test(file.name)){$("uploadStatus").textContent="Choose a GeoTIFF, JP2, PNG or JPEG file.";return;}
+  if(file.size>400*1024*1024){$("uploadStatus").textContent="Image exceeds the 400 MB upload limit.";return;}
+  setAiBusy(true);
+  uploadedImage=null;$("clearUpload").hidden=true;
+  const seq=++aiRequestSeq,controller=new AbortController();aiRequestController=controller;
+  const timer=setTimeout(()=>controller.abort(),180000);
+  $("uploadStatus").textContent="Uploading and validating "+file.name+"…";
+  try{
+    const form=new FormData();form.append("file",file);
+    const response=await fetch(window.__BACKEND_URL+'/upload?benchmark_path='+benchmark,{method:'POST',body:form,signal:controller.signal});
+    if(!response.ok)throw new Error(await apiError(response));
+    const data=await response.json();
+    if(seq!==aiRequestSeq)return;
+    if(typeof data.cached_path!=='string')throw new Error('The upload response did not include an image reference.');
+    uploadedImage={...data,name:file.name,benchmark};
+    $("clearUpload").hidden=false;
+    $("uploadStatus").textContent="Ready: "+file.name+" · "+data.sensor_id+". "+(data.warnings||[]).join(' ');
+    wsBoxesGeo=[];positionWsBoxes();
+  }catch(error){
+    if(seq===aiRequestSeq)$("uploadStatus").textContent="Upload failed: "+error.message+". Choose the image to retry.";
+  }finally{
+    clearTimeout(timer);
+    if(seq===aiRequestSeq){aiRequestController=null;setAiBusy(false);$("imageUpload").value="";}
+  }
+}
+async function apiError(response){
+  let detail='';
+  try{const payload=await response.json();detail=typeof payload.detail==='string'?payload.detail:JSON.stringify(payload.detail||payload);}catch(error){}
+  return (detail||'The server could not complete this request.')+' (HTTP '+response.status+')';
+}
+function backendAssetUrl(path){
+  if(typeof path!=='string'||!/^\/(?:report\/[A-Za-z0-9_-]+|runs\/[A-Za-z0-9_-]+\/(?:visual|comparison))$/.test(path))return null;
+  return window.__BACKEND_URL+path;
+}
 async function askReal(){
   if(aiBusy)return;
-  const q=$("qinput").value.trim();
+  const input=$("qinput"),q=input&&input.value.trim();
   if(!q){toast("Type a query or use a preset");return;}
-  const s=S.sites[WS.siteIdx];
-  if(!s){toast("No site context -- open a workspace first");return;}
-  aiBusy=true;
-  setWsTab("ai");
+  const s=S.sites[WS.siteIdx];if(!s)return;
+  const context={lat:+WS.lat.toFixed(4),lon:+WS.lon.toFixed(4),span:+WS.span.toFixed(3),layer:WS.layer,date:WS.date};
+  const image=uploadedImage;
+  const seq=++aiRequestSeq,controller=new AbortController();aiRequestController=controller;
+  const timer=setTimeout(()=>controller.abort(),180000);
+  setAiBusy(true);setWsTab("ai");
   addMsg("user",esc(q));
-
-  // optimistic classify for immediate UI feedback
-  const task=classify(q);
-  setReg(task);
-  const holder=addMsg("assistant",
-    '<div class="mhead2">agent &middot; '+task+"</div>"+
-    agentSteps()+
-    '<div id="aiOut"><span class="spin" style="display:inline-block;vertical-align:-2px"></span> contacting pipeline...</div>');
-
-  setAiStep(1);
-
+  const task=classify(q);setReg(task);
+  const holder=addMsg("assistant",'<div class="mhead2">Live analysis · '+esc(task)+'</div>'+agentSteps()+'<div class="aiOut"><span class="spin" style="display:inline-block"></span> '+(image?'Analysing uploaded image…':'Resolving available analysis imagery…')+'</div>');
+  aiActiveHolder=holder;
+  const out=holder.querySelector('.aiOut');
+  setAiStep(2);
   try{
-    const tilePaths=await _resolveTilePaths(task,q);
-    setAiStep(2);
-
-    const body={
-      query:q,
-      tile_paths:tilePaths,
-      site_id:_siteId(),
-      lat:+WS.lat.toFixed(4),
-      lon:+WS.lon.toFixed(4),
-      layer:WS.layer,
-      date:WS.date,
-      use_cache:true,
-      params:(task==="ground")?{explanation_method:EXPLAIN_MODE}:{},
-    };
-
-    setAiStep(3);
-    // pins with no cached tiles trigger an on-demand Sentinel-2 fetch
-    // server-side (STAC search + windowed COG reads) -- allow 3 minutes
-    const noTiles=!tilePaths.length;
-    if(noTiles){const note=$("aiOut");if(note)note.innerHTML='<span class="spin" style="display:inline-block;vertical-align:-2px"></span> '+(historicalPair(q)?"searching for the oldest verified scene and the latest scene...":"no cached tiles here - fetching fresh Sentinel-2 imagery (30-60 s)...");}
-    const resp=await fetch(window.__BACKEND_URL+"/query",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(body),
-      signal:AbortSignal.timeout(noTiles?180000:60000),
-    });
-    setAiStep(4);
-
-    if(!resp.ok){
-      const err=await resp.text();
-      throw new Error("API "+resp.status+": "+err.slice(0,200));
+    const body={query:q,tile_paths:image?[image.cached_path]:[],use_cache:true,explanation_method:EXPLAIN_MODE};
+    if(image){
+      body.benchmark_path=image.benchmark;
+      body.profile_ids=[image.sensor_id];body.timestamps=[image.ts];
+    }else Object.assign(body,{site_id:s.id,lat:context.lat,lon:context.lon,layer:context.layer,date:context.date});
+    const response=await fetch(window.__BACKEND_URL+'/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+    if(!response.ok)throw new Error(await apiError(response));
+    const data=await response.json();
+    if(seq!==aiRequestSeq||!holder.isConnected)return;
+    if(typeof data.answer!=='string'||typeof data.confidence!=='number'||!Number.isFinite(data.confidence)||data.confidence<0||data.confidence>1)throw new Error('The server returned an invalid analysis response.');
+    const resolvedTask=Object.hasOwn(MODEL,data.task)?data.task:task;
+    setReg(resolvedTask);setAiStep(7);
+    lastRes={task:resolvedTask,site:image?null:s.id,conf:data.confidence,q,ts:Date.now(),window:context,input_name:image?image.name:null,model:data.model||MODEL[resolvedTask],run_id:data.run_id,report_url:backendAssetUrl(data.report_url),visual_url:backendAssetUrl(data.visual_url),comparison_url:backendAssetUrl(data.comparison_url),trace:data.trace};
+    holder.result=lastRes;
+    let answer=(data.abstained?'<strong>Abstained.</strong> ':'')+esc(data.answer);
+    for(const [key,label,digits] of [['pct','% coverage',1],['area_ha',' ha',0],['changed_pct','% changed',1]]){
+      const value=data.raw&&data.raw[key];
+      if(typeof value==='number'&&Number.isFinite(value))answer+=' <span class="b">'+value.toFixed(digits)+label+'</span>';
     }
-
-    const data=await resp.json();
-    setAiStep(5);
-    setReg(data.task||task);
-    setAiStep(6);
-
-    lastRes={
-      task:data.task,site:s.id,conf:data.confidence,q,
-      ts:Date.now(),
-      window:{lat:+WS.lat.toFixed(3),lon:+WS.lon.toFixed(3),span:+WS.span.toFixed(3),layer:WS.layer,date:WS.date},
-      model:data.model,
-      run_id:data.run_id,
-      report_url:data.report_url?window.__BACKEND_URL+data.report_url:null,
-      visual_url:data.visual_url?window.__BACKEND_URL+data.visual_url:null,
-      comparison_url:data.comparison_url?window.__BACKEND_URL+data.comparison_url:null,
-      trace:data.trace,
-    };
-
-    recordRun(data.task||task,s,data.confidence,q);
-    drawWsBoxes(data.task||task,data);
+    answer+=' <span class="b">Confidence '+Math.round(data.confidence*100)+'%</span>';
+    let evidence='';
+    const visual=lastRes.comparison_url||lastRes.visual_url;
+    if(visual)evidence='<figure class="evidence"><a href="'+esc(visual)+'" target="_blank" rel="noopener"><img src="'+esc(visual)+'" alt="Analysis imagery and evidence returned by the pipeline"></a><figcaption>Evidence from the analysis input. Scene dates and methods are recorded in the trace.</figcaption></figure>';
+    let buttons='<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" aria-expanded="false" onclick="toggleTrace(this)">Trace JSON</button>';
+    if(lastRes.report_url)buttons+='<a class="btn sm" href="'+esc(lastRes.report_url)+'" target="_blank" rel="noopener">PDF report</a>';
+    buttons+='<span class="mono" style="font-size:11px;color:var(--muted-foreground)">'+esc(lastRes.model)+'</span></div>';
+    out.innerHTML=answer+evidence+buttons;
+    const conflicts=data.trace?.answer?.conflicts;
+    if(Array.isArray(conflicts)&&conflicts.length){
+      const note=document.createElement('p');note.className='ai-status';
+      note.textContent='Conflicts: '+conflicts.map(c=>(Array.isArray(c.between)?c.between.join(' vs '):'signals')+' — '+String(c.detail||'')).join('; ');out.appendChild(note);
+    }
+    // Uploaded images have their own coordinates; do not plot their evidence on an unrelated site map.
+    if(image){wsBoxesGeo=[];positionWsBoxes();}else drawWsBoxes(resolvedTask,{...data,visual:data.visual||{}});
     drawDonut(data.confidence);
-    renderInsightsSoon();
-
-    // build the answer HTML
-    const conf=data.confidence;
-    const pct=Math.round(conf*100);
-    const abstain=data.abstained;
-    let ansHtml=abstain
-      ? "<b>[Abstained]</b> "+esc(data.answer)
-      : esc(data.answer);
-
-    // append metric tags
-    if(data.raw&&data.raw.pct!=null)
-      ansHtml+=` <span class='b'>${data.raw.pct.toFixed(1)}% coverage</span>`;
-    if(data.raw&&data.raw.area_ha!=null)
-      ansHtml+=` &middot; ${data.raw.area_ha.toFixed(0)} ha`;
-    if(data.raw&&data.raw.changed_pct!=null)
-      ansHtml+=` &middot; ${data.raw.changed_pct.toFixed(1)}% changed`;
-
-    ansHtml+=` <span class='b'>Confidence ${pct}%</span>`;
-
-    // trace + report buttons
-    let btns=`<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn sm" onclick="toggleTrace()">trace JSON</button>`;
-    if(lastRes.report_url)
-      btns+=`<a class="btn sm" href="${lastRes.report_url}" target="_blank">PDF report</a>`;
-    btns+=`<span class="mono" style="font-size:10px;color:var(--muted-foreground)">${esc(data.model)}</span></div>`;
-
-    let evidenceHtml="";
-    if(data.comparison_url){
-      evidenceHtml=`<figure class="evidence"><div class="evidence-head"><span>Oldest vs latest</span><span>marked change</span></div><a href="${lastRes.comparison_url}" target="_blank" rel="noopener"><img src="${lastRes.comparison_url}" alt="Oldest and latest imagery with marked changes"></a><figcaption>The backend selects the oldest verified available scene, compares it with the latest scene, co-registers the pair, and marks spectral-change pixels.</figcaption></figure>`;
-    } else if(data.visual_url){
-      const methodName=data.raw&&data.raw.explanation_method?String(data.raw.explanation_method).toUpperCase():EXPLAIN_MODE.toUpperCase();
-      evidenceHtml=`<figure class="evidence"><div class="evidence-head"><span>${esc(methodName)} evidence</span><span>requested target</span></div><a href="${lastRes.visual_url}" target="_blank" rel="noopener"><img src="${lastRes.visual_url}" alt="Imagery with requested-class evidence"></a><figcaption>Red shows the detected target mask; amber shows ${esc(methodName)} positive evidence when that mode is selected.</figcaption></figure>`;
-    }
-
-    const out=$("aiOut");
-    if(out) out.innerHTML=ansHtml+evidenceHtml+btns;
-
-    // conflicts
-    const ans=data.trace&&data.trace.answer;
-    if(ans&&ans.conflicts&&ans.conflicts.length){
-      const cf=$("aiOut");
-      if(cf){
-        let cfHtml='<div style="margin-top:6px;font-size:11px;color:var(--muted-foreground)">Cross-model conflicts: ';
-        cfHtml+=ans.conflicts.map(c=>esc(c.between.join(" vs "))+" -- "+esc(c.detail.slice(0,80))).join("; ");
-        cfHtml+="</div>";
-        cf.insertAdjacentHTML("beforeend",cfHtml);
-      }
-    }
-
-  }catch(err){
-    console.error("[SatQuery askReal]",err);
-    // graceful fallback to the simulation
-    const out=$("aiOut");
-    if(out) out.innerHTML=
-      '<span style="color:var(--coral)">Backend error: '+esc(String(err).slice(0,120))+
-      "</span><br><span style='font-size:11px;color:var(--muted-foreground)'>Falling back to demo stub...</span>";
-    await new Promise(r=>setTimeout(r,600));
-    aiBusy=false;
-    // call the original simulated version, not askReal again
-    $("qinput").value=q;
-    return await window.__SIM_ASK();
+    recordRun(resolvedTask,image?{id:'upload:'+image.cached_path,n:image.name}:s,data.confidence,q);
+    renderInsightsSoon();input.value='';
+  }catch(error){
+    if(seq!==aiRequestSeq||!holder.isConnected)return;
+    setReg(null);setAiStep(0);
+    const detail=error.name==='AbortError'?'The analysis timed out. Try again or upload a smaller image.':error.message;
+    out.innerHTML='<strong>Analysis failed.</strong> '+esc(detail)+'<p>Your question is preserved. Retry when the backend and imagery are available.</p><button class="btn sm">Retry analysis</button>';
+    out.querySelector('button').onclick=()=>{input.value=q;ask();};
+    input.value=q;
+  }finally{
+    clearTimeout(timer);
+    if(seq===aiRequestSeq){aiRequestController=null;aiActiveHolder=null;setAiBusy(false);}
   }
-
-  $("qinput").value="";
-  aiBusy=false;
 }
+
 </script>
 </body>
 </html>

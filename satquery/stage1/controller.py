@@ -142,7 +142,8 @@ class Controller:
 
     def plan(self, query: str, tiles: list[Tile], trace: TraceRecord,
              requested_params: Optional[dict[str, Any]] = None,
-             pair_check: Optional[PairCheck] = None) -> ExecPlan:
+             pair_check: Optional[PairCheck] = None,
+             explanation_method: Optional[str] = None) -> ExecPlan:
         """Produce an ExecPlan, or one whose gate says why nothing should run."""
         intent, conf, slots, alts = self.interpret(query, trace)
         verdict, pc = self.check(intent, tiles, query, trace, pair_check)
@@ -164,8 +165,12 @@ class Controller:
         spec, evidence = self.select(effective, tiles, trace)
         plan.tool_name = spec.name
         plan.tool_version = spec.version
+        effective_requested = dict(requested_params or {})
+        if (effective == "ground" and explanation_method is not None
+                and "explanation_method" not in effective_requested):
+            effective_requested["explanation_method"] = explanation_method
         plan.params = self.bind(
-            spec, requested_params,
+            spec, effective_requested or None,
             {"conf_thresh": 0.35, "dead_band": 0.02}, trace, effective)
         plan.params["_gsd_fit"] = evidence["gsd_fit"]
         plan.params["_effective_intent"] = effective

@@ -17,7 +17,7 @@ from satquery.stage0.ingest import (
 from satquery.stage1.controller import Controller
 from satquery.stage1.gate import run_gate
 from satquery.stage1.router import RuleRouter, extract_slots
-from satquery.stage2.heads import ChangeHead, FuseHead, VQAHead
+from satquery.stage2.heads import ChangeHead, FuseHead, GroundHead, VQAHead
 from satquery.stage3.integrate import calibrate, merge
 from satquery.stage4.report import build_pdf
 
@@ -131,6 +131,9 @@ def test_spectral_pipeline_runs_from_generated_geotiff(tmp_path, spectral_only):
     assert trace.answer and not trace.answer.abstained
     assert "vegetation" in trace.answer.text
     assert trace.answer.contributing == ["satquery-caption"]
+    assert len(trace.evidence_tiles) == 1
+    assert trace.evidence_tiles[0].describe() == trace.tiles[0]
+    assert "evidence_tiles" not in trace.to_dict()
     assert {s.stage for s in trace.steps} == {0, 1, 2, 3}
     assert json.loads(trace.to_json())["answer"]["abstained"] is False
 
@@ -288,3 +291,37 @@ def test_pdf_accepts_literal_markup_in_user_text():
                                       confidence=.8, intent="vqa"))
     pdf = build_pdf(trace)
     assert pdf.startswith(b"%PDF-")
+
+
+def test_rgb_ground_count_and_area_abstain_without_spectral_bands(spectral_only):
+    rgb = tile(bands={k: np.ones((32, 32), np.float32) * .2 for k in ("red", "green", "blue")})
+    ground = GroundHead().run([rgb], Slots(raw_query="Highlight water", target_class="water"), {})
+    assert ground.abstained is True
+    assert ground.confidence == 0.0
+    assert "cannot localise" in ground.text
+
+    count = VQAHead().run([rgb], Slots(raw_query="How many water bodies?", target_class="water", count_query=True), {})
+    assert count.abstained is True
+    assert count.confidence == 0.0
+
+    area = VQAHead().run([rgb], Slots(raw_query="What percentage is water?", target_class="water"), {})
+    assert area.abstained is True
+    assert area.confidence == 0.0
+
+
+def test_vqa_check_if_enters_presence_path(spectral_only):
+    t = tile()
+    res = VQAHead().run([t], Slots(raw_query="Check if water is visible", target_class="water"), {})
+    assert res.output_kind == "categorical"
+    assert res.text.startswith("Yes -- water is present")
+
+
+def test_change_pct_uses_common_valid_denominator():
+    a = tile(ts="2025-01-01")
+    b = replace(a, ts="2026-01-01", bands={k: x.copy() for k, x in a.bands.items()},
+                qa_mask=np.zeros(a.shape, bool))
+    b.qa_mask[:16, :] = True
+    for arr in b.bands.values():
+        arr[16:24, :] += 0.25
+    res = ChangeHead().run([a, b], Slots(target_class="water"), {"_effective_intent": "change"})
+    assert res.raw["changed_pct"] == pytest.approx(50.0, abs=0.5)

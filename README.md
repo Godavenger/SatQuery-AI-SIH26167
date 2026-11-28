@@ -1,116 +1,169 @@
 # SatQuery AI — Ask the Satellite
 
-**Smart India Hackathon 2026 · Problem SIH26167 (ISRO / Space Technology)**
+**Smart India Hackathon 2026 · SIH26167 (ISRO / Space Technology)**
 
-An agentic, evidence-first vision-language assistant for satellite imagery. Ask a
-natural-language question over any location — *"Is there a water body here?"*,
-*"What changed between these two dates?"*, *"Fuse the optical and radar views."* —
-and get a calibrated, geo-anchored, auditable answer: an overlay on the map, a
-confidence value, a machine-readable trace, and a one-click PDF report.
+An evidence-first assistant for satellite imagery: ask a question, describe a scene,
+ground a supported land-cover class, compare two dates, or combine optical and SAR
+observations. Results include confidence, an execution trace, visual evidence and a
+PDF report. The interface includes a 3-D globe and a satellite map.
 
-Six capabilities behind one interface: **VQA, scene description, grounding/detection,
-change detection, change-QA, and optical–SAR fusion**, served by a six-stage pipeline
-(ingest → agentic controller → specialist heads → calibrated integration → trace/report →
-FastAPI backend + 3-D globe frontend).
+[![Tests](https://github.com/Godavenger/SatQuery-AI-SIH26167/actions/workflows/tests.yml/badge.svg)](https://github.com/Godavenger/SatQuery-AI-SIH26167/actions/workflows/tests.yml)
 
-## Requirements
+## Quick start
 
-- **Python 3.12** (verified on 3.12.10)
-- A CUDA 12.1 GPU is optional; the router and calibrated heads run on CPU.
-- See `requirements.txt`. For a GPU build, install torch first:
-  ```
-  pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
-  pip install -r requirements.txt
-  ```
-  CPU-only: `pip install -r requirements.txt` (pulls CPU torch wheels).
+Use **Python 3.12**. The core installation runs spectral analysis on CPU and does
+not require PyTorch. Download the runtime bundle for the ten prepared mission
+sites. Without imagery, use the image-upload control or the clearly labeled
+simulated interface demo.
 
-## Run the demo
+Windows, from the repository folder:
 
-```bash
-# 1. start the backend
-python -m uvicorn satquery.api:app --port 7860
-
-# 2. open the frontend (auto-detects the backend on :7860 and switches to live mode)
-start docs/index.html          # Windows
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-core.txt
+.venv\Scripts\python.exe scripts/runtime_assets.py install
+.\START_DEMO.bat
 ```
 
-Or double-click **`START_DEMO.bat`** (Windows one-click launcher).
-
-> The backend is **unauthenticated and intended for localhost/demo use only** — do not
-> expose port 7860 to an untrusted network without adding access control.
-
-> The 3-D globe streams live imagery from NASA GIBS / Esri / USGS / OpenStreetMap, so the
-> **Earth view needs an internet connection**. The analyst pipeline (ingest → heads →
-> report) runs fully offline once tiles are cached; `satquery/stage2/onnx_infer.py` is a
-> torch-free int8-ONNX land-cover path for CPU/offline deployment.
-
-## Data & models (not in the repo)
-
-The large binary assets are fetched separately, not committed:
-
-- `data/{raw,tile_cache,eurosat,bench,ben_txt,ben_parts}/` — satellite tiles, benchmark
-  shards and feature caches, acquired via `scripts/fetch_*.py`.
-- `models/*.pth`, `models/onnx/*.onnx`, `models/*.pkl` — trained encoders, heads, the
-  router, and exported ONNX graphs.
-
-The small `data/*.json` metrics files **are** tracked — they back every number in the
-report PDFs under `docs/`.
-
-## Evaluation
+Linux/macOS:
 
 ```bash
-python scripts/run_eval.py --quick                 # pipeline scorecard
-python scripts/eval_benchmarks.py --bench all --mode both   # RSVQA-LR / VRSBench / CDVQA
-python scripts/run_ablations.py                    # the four design ablations
-python scripts/fit_calibration.py                  # confidence calibration (ECE)
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-core.txt
+python scripts/runtime_assets.py install
+python scripts/serve.py
 ```
 
-Benchmark results and the ablation/calibration/extended-coverage study are compiled into
-`docs/SatQuery_AI_Benchmark_Results.pdf`; the build summary is
-`docs/SatQuery_AI_Completion_Report.pdf`.
+The launcher opens **http://127.0.0.1:7860/ui/** after the server is ready. It uses
+the same origin for the interface and API. Use `python scripts/serve.py --no-browser`
+for a terminal-only launch or `--port 7861` to choose a different port.
+API documentation: `/docs`; model/data readiness: `/health`.
+
+## Trained inference and offline runtime
+
+For the learned heads, install PyTorch first and then the full dependencies in the
+same virtual environment:
+
+```bash
+# Explicit CPU build; on Windows use .venv\Scripts\python.exe in place of python.
+python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python scripts/runtime_assets.py verify
+```
+
+For CUDA 12.1, replace the PyTorch index with
+`https://download.pytorch.org/whl/cu121`. The trained runtime prefers bundled local
+MiniLM and encoder weights; no model download is required after installing the
+bundle. `/health` reports whether learned or spectral inference is available.
+
+[Release v1.1.0](https://github.com/Godavenger/SatQuery-AI-SIH26167/releases/tag/v1.1.0)
+contains the **395.8 MiB runtime archive**: inference checkpoints, router, MiniLM,
+four quantized ONNX graphs, and Sentinel imagery for ten mission sites. The
+installer checks the archive and all 60 files against `runtime-assets.json`.
+It preserves different existing files unless `--overwrite` is explicitly supplied.
+
+For an offline transfer, download the ZIP once, copy it with the repository, then run:
+
+```bash
+python scripts/runtime_assets.py install --archive /path/to/satquery-runtime-v1.1.0.zip
+```
+
+Python packages must also be installed before going offline. The globe/map imagery
+and uncached location searches still need internet. ONNX land-cover inference is
+available separately in `satquery/stage2/onnx_infer.py`; it is not a replacement for
+all six pipeline tasks. See [asset provenance](docs/ASSETS.md).
+
+## Using the console
+
+1. Select a mission site and open its analysis workspace.
+2. Ask a question or use a task preset. For a personal image, choose **Upload image**.
+3. Inspect the answer, confidence and actual model name, then open **Trace JSON**,
+   visual evidence, or the PDF report.
+
+GeoTIFF inputs retain sensor and geographic metadata. PNG/JPEG uploads use the
+explicit RGB benchmark path and cannot provide geographic coordinates or missing
+spectral bands. Unsupported evidence causes abstention. A single uploaded image
+cannot support a two-date comparison or optical–SAR fusion.
+
+The backend evaluates the **first tile, at most 512 × 512 pixels, per input**.
+Evidence previews use that footprint; this release is not full-scene mosaicking.
+Live request failures remain visible and preserve the question for retry. They do
+not generate a simulated answer. The static preview can be opened independently:
+
+```bash
+python demo/server.py
+# http://127.0.0.1:8000 — simulated unless a live backend is detected
+```
+
+## Verification and evaluation
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pip check
+python -m pytest -q
+
+# Browser checks: repeated queries, errors, upload, output escaping and layouts
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/verify_frontend.py
+
+# Real mission pipeline; writes a new result under ignored data/runs/
+python scripts/run_eval.py --quick
+```
+
+GitHub Actions runs tests on Windows and Linux with no private data, weights or
+PyTorch dependency. The quick scorecard checks **routing/intent agreement and
+abstention**, not semantic answer accuracy. It exits with failure when no imagery
+was evaluated or a pipeline error occurred.
+
+Research evaluations require the full dependencies and separately fetched datasets:
+
+```bash
+python scripts/eval_benchmarks.py --bench all --mode both
+python scripts/run_ablations.py
+python scripts/fit_calibration.py
+```
+
+The tracked `data/*.json` metrics and benchmark/report PDFs are **historical
+measurements of the earlier implementation**. They have not been regenerated after
+the v1.1.0 nodata, alignment and change-mask fixes. See
+[the review and remaining work](docs/PROJECT_REVIEW.md) for current validation.
+
+## Scope and remaining research
+
+- Grounding uses spectral indices and connected components; change detection uses
+  change-vector analysis; fusion combines optical/SAR land-cover signals. There is
+  **no trained discrete-object detector** for ships, aircraft or vehicles.
+- Signals are reconciled within the selected specialist. Independent specialist
+  cross-examination is not implemented.
+- Gangotri, Rondonia, Creek Fire and Nile lack prepared SAR imagery. Fusion queries
+  abstain when only optical scenes are available (if two optical scenes are supplied,
+  fusion degrades to single-modality description). Backfill needs suitable imagery;
+  the ASF script requires Earthdata credentials.
+- RSVQA-HR `test_phili` and SECOND multiclass change evaluation remain unrun.
+  Zero-shot transfer is weak; supervised/adapted benchmark numbers do not establish
+  accuracy on arbitrary locations. EuroSAT 97.78% is a historical result.
+- The server is for **localhost/demo use**. It has request bounds, safe data paths
+  and local CORS, but has no authentication, multiuser isolation or production
+  deployment guarantees. Extra permitted browser origins can be configured with
+  `SATQUERY_CORS_ORIGINS` (comma separated).
 
 ## Repository layout
 
-| Path | What it is |
-|------|------------|
-| `satquery/` | the system — `contracts.py`, `pipeline.py`, `api.py`, `stage0/`–`stage4/` |
-| `scripts/` | training, evaluation, data-fetch and report-generation scripts |
-| `docs/` | `index.html` frontend, generated PDFs, pitch docs, vendored offline assets |
-| `models/` | trained weights, router, ONNX graphs |
-| `data/` | metrics JSONs (tracked) + large binary caches (fetched) |
-| `CHECKPOINT.md` | dated internal build log |
-
-## Known limitations & caveats
-
-Reported honestly rather than hidden:
-
-- **SAR coverage.** 6 of the 10 sites carry Sentinel-1 SAR; gangotri, rondonia,
-  creekfire and nile are optical-only (no S1 tile fetched — `scripts/fetch_sar_asf.py`
-  is ready but needs an Earthdata login). Fusion degrades to optical-only there and says so.
-- **Cross-signal reconciliation, not independent-specialist cross-examination.**
-  The deployed cross-check reconciles multiple signals *within* an answer (an
-  auditable spectral measurement vs a land-cover classifier vs the answer scorer;
-  optical vs SAR in fusion). The pipeline runs one specialist head per query, so the
-  cross-specialist conflict detector in `satquery/stage3/integrate.py` only activates
-  for queries routed through more than one head.
-- **Model stack.** Grounding/detection use spectral indices (NDWI/NDVI/NDBI/NBR) +
-  connected components; change is change-vector analysis; fusion is late fusion of the
-  two land-cover heads. There is **no object detector** — discrete-object queries
-  (ships, aircraft, vehicles) are abstained on by design. RemoteCLIP / SigLIP /
-  ChangeFormer / CLIPSeg+SAM are roadmap references, not the shipped build.
-- **Benchmarks.** RSVQA-LR, RSVQA-HR, VRSBench, CDVQA, LEVIR-CD (binary),
-  BigEarthNet fuse-IoU, VRSBench caption/grounding and four ablations are evaluated.
-  RSVQA-HR `test_phili` and LEVIR-CD SECOND (multi-class) are **not yet run**.
-- **Zero-shot vs supervised.** The joint scorer specialises in BigEarthNet semantics;
-  zero-shot transfer to foreign benchmarks is weak, so the supervised/adapted protocol
-  is the deployment setting (see `docs/SatQuery_AI_Benchmark_Results.pdf`).
-- **EuroSAT 97.78%** is historical (the original fine-tune); the current encoder's
-  linear probe is ~94.9%, with 97.7% kept as a joint-training replay check.
-- **Serving.** The FastAPI backend is **unauthenticated with open CORS** — localhost /
-  demo use only. The 3-D globe needs live NASA GIBS / Esri / USGS / OpenStreetMap
-  services; only the backend, models and vendored JS/fonts are offline-packaged.
+| Path | Purpose |
+|---|---|
+| `satquery/` | Typed contracts, ingest, routing, specialist heads, integration, API and report rendering |
+| `scripts/` | Startup, asset installation, data acquisition, training and evaluations |
+| `tests/` | API, pipeline, integrity and evaluation regressions |
+| `docs/` | Web console, vendored assets, reports and project review |
+| `runtime-assets.json` | Versioned SHA-256 inventory of downloadable inference assets |
+| `data/` | Tracked historical metrics and ignored local imagery/run outputs |
+| `models/` | Downloaded inference artifacts; excluded from Git history |
+| `CHECKPOINT.md` | Historical build log; current status is in `docs/PROJECT_REVIEW.md` |
 
 ## License
 
-See `LICENSE`. Vendored third-party assets under `docs/vendor/` (three.js, Inter &
-Geist Mono fonts) retain their own licenses (MIT / SIL OFL).
+Project code is MIT licensed; see [LICENSE](LICENSE). Third-party fonts, JavaScript,
+models and satellite data retain their upstream terms. See
+[vendored assets](docs/vendor/LICENSES.md) and [runtime assets](docs/ASSETS.md).

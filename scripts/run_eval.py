@@ -65,14 +65,14 @@ def _get_tiles(site: str, mode: str) -> tuple[list[str], list[str | None]]:
         return [], []
     m = json.loads(MANIFEST.read_text())
     e = m.get(site, {})
-    s2 = [str(ROOT / x["path"]) for x in e.get("s2", [])
-          if (ROOT / x["path"]).exists()]
-    s1 = [str(ROOT / x["path"]) for x in e.get("s1", [])
-          if (ROOT / x["path"]).exists()]
+    s2 = [str(ROOT / x["path"].replace("\\", "/")) for x in e.get("s2", [])
+          if (ROOT / x["path"].replace("\\", "/")).exists()]
+    s1 = [str(ROOT / x["path"].replace("\\", "/")) for x in e.get("s1", [])
+          if (ROOT / x["path"].replace("\\", "/")).exists()]
     ts_s2 = [x["date"] for x in e.get("s2", [])
-             if (ROOT / x["path"]).exists()]
+             if (ROOT / x["path"].replace("\\", "/")).exists()]
     ts_s1 = [x["date"] for x in e.get("s1", [])
-             if (ROOT / x["path"]).exists()]
+             if (ROOT / x["path"].replace("\\", "/")).exists()]
 
     if mode == "single":
         # prefer the most recent date: for flood sites this is the
@@ -94,9 +94,9 @@ def _get_tiles(site: str, mode: str) -> tuple[list[str], list[str | None]]:
 
 def run_eval(queries: list, site: str = "assam", verbose: bool = True) -> dict:
     from satquery.pipeline import run_query
-    from satquery.stage1.router import load_router
+    from satquery.stage1.router import RuleRouter, load_router
 
-    router_v1 = load_router(None)                   # always rules
+    router_v1 = RuleRouter()
     router_v2 = load_router(ROOT / "models" / "router_v2.pkl")
 
     results = []

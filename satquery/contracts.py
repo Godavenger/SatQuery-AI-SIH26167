@@ -540,6 +540,9 @@ class TraceRecord:
     started_at: float = field(default_factory=time.time)
     finished_at: Optional[float] = None
     tiles: list[dict[str, Any]] = field(default_factory=list)
+    # In-process evidence rendering uses the exact canonical pixels sent to
+    # the specialist. Pixel arrays are deliberately omitted from to_dict().
+    evidence_tiles: list[Tile] = field(default_factory=list, repr=False)
     software: dict[str, Any] = field(default_factory=dict)
 
     def add(self, step: TraceStep) -> TraceStep:

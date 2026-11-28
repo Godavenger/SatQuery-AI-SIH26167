@@ -1,33 +1,34 @@
-# SatQuery AI — Lead Working Demo (SIH26167)
+# SatQuery AI demo
 
-## Run (10 seconds, offline-capable)
-1. Double-click `index.html` — no install. 3D globe uses three.js CDN when online (2D fallback offline); satellite map uses Esri World Imagery when online.
-2. Or `python server.py` → http://localhost:8000
-3. For real inference, run `uvicorn satquery.api:app --port 7860`, then reopen `docs/index.html`; the header changes to **AI LIVE**.
-3. Drag globe → pick a mission site → scroll the satellite map down to houses (z18, Delhi is clearest) → open a feature tab → Run.
+From the repository root, install Python dependencies and runtime assets as
+explained in [README.md](../README.md), then run:
 
-## What the lead sees
-- **3 input modes**: Single optical / Optical+SAR fusion / Bi-temporal before-after (synthetic canvas tiles stand in for BigEarthNet S1/S2 while real weights train).
-- **5 mandatory queries** wired to a rule-based Controller v1 (keyword classifier — roadmap-approved for internal round).
-- **6-step trace** lights up live: understand → check → pick → run → fuse → proof. Log format `task|model|params|output` = what ISRO judges audit.
-- **Registry**: VQA / Caption / Grounding / Change / Fusion cards go LIVE per query.
-- **Evidence**: yellow grounding box, red change zone, confidence donut, downloadable report, `/query` JSON viewer.
-- **Historical comparison**: asking what changed over a year (or for the oldest view) resolves the earliest verified Sentinel-2 scene, pairs it with the latest, and returns a side-by-side image with spectral-change pixels marked.
-- **Evidence modes**: grounding supports **Box**, **SHAP**, and **LIME**. SHAP falls back to a Numba-free Shapley superpixel approximation if the installed SHAP release is incompatible with the current NumPy.
-- **Query-aware labels**: vegetation, built-up, water, and other supported targets use the class requested in the query instead of reusing the default water label.
-- **Upload**: ⬆ Upload image button loads a PNG/JPG into single-image mode for live questioning.
-- **Feature tabs**: Explore / VQA / Caption / Ground / Change / Fusion — each tab is a separate test bench with its own input + run history. Shared state (site, mode, viewer, trace, confidence) persists across tabs; the main query bar auto-routes and jumps to the matching tab.
-- **Satellite streets**: real Esri World Imagery map, site markers clickable, 🏠 flies to house level (z18).
-- **Agent pipeline**: query → understand → check → task → model → run → fuse → conf → evidence → answer, with per-task output kind in the trace.
+```bash
+python scripts/serve.py
+```
 
-## Main work behind it (for team briefing)
-1. **Adaptation (M2)** — RemoteCLIP QLoRA on BigEarthNet 10% → loss curve + adapter. Why: PS rejects generic LLM.
-2. **Controller (M1)** — 5-way router + GeoTIFF validation + trace logger. Demo = rules; finale = transformer.
-3. **Specialists (M3)** — LLaVA-RS, DINO-RS, ChangeFormer, Fusion-UNet. Each returns text+visual+confidence.
-4. **Fusion (M1)** — confidence threshold + abstain; merges pair outputs.
-5. **GUI+proof (M4/M6)** — overlay map + trace + PDF; offline USB fallback.
+On Windows, `START_DEMO.bat` uses `.venv` automatically. The live console is served
+at http://127.0.0.1:7860/ui/ and API documentation is at `/docs`.
 
-## Next steps for real build
-- M5: replace canvas tiles with rasterio 512px BigEarthNet PNGs.
-- M2/M3: swap `answers()` stubs for real checkpoints behind same `task` names.
-- M1: swap `server.py` stub for FastAPI `/upload` + `/query` (contract already matches).
+For an interface preview without installing the analysis dependencies:
+
+```bash
+python demo/server.py
+```
+
+Open http://127.0.0.1:8000. Preview results are labeled simulated. When a local
+backend is detected, the console uses live analysis; a failed live request displays
+an error and preserves the question for retry.
+
+Choose a mission site, open the analysis workspace and submit a task preset or
+question. Results include the actual specialist, confidence, trace, visual evidence
+and a downloadable PDF. The image-upload control supports GeoTIFF and RGB PNG/JPEG;
+RGB uploads do not gain geographic metadata or missing spectral bands.
+
+The prepared runtime includes ten optical mission sites and SAR for six. Remote
+map tiles and uncached location searches require internet. Learned inference uses
+the optional full dependencies and bundled local model files; core-only installs
+use supported spectral evidence and abstain when it is insufficient.
+
+RemoteCLIP, LLaVA-RS, ChangeFormer and other roadmap architectures are not the
+shipped models. See [current limitations and validation](../docs/PROJECT_REVIEW.md).
